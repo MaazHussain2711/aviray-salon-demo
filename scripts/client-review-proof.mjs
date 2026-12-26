@@ -35,7 +35,7 @@ try {
       await page.screenshot({ path: `${proof}/${label}-${width}.jpg`, fullPage: false, quality: 88 });
     }
     await page.locator('.hero-services').waitFor({ state: 'visible' });
-    assert.equal(await page.locator('.hero-services').innerText(), 'Hair - Skin - Bridal - Nails - PMU');
+    assert.equal((await page.locator('.hero-services').innerText()).replace(/\s+/g, ' ').trim(), 'Hair - Skin - Bridal - Nails - PMU');
     const layout = await page.evaluate(() => ({
       viewport: innerWidth, width: document.documentElement.scrollWidth,
       headerWidth: document.querySelector('header').scrollWidth,
@@ -68,7 +68,8 @@ try {
 
     for (const [name, target] of [['Women', 'women'], ['Men’s grooming', 'mens-grooming'], ['Nails', 'nails'], ['Bridal', 'bridal'], ['PMU', 'pmu'], ['Gallery', 'inspiration'], ['Service details', 'service-details'], ['Our story', 'about'], ['Visit us', 'visit']]) {
       if (width < 1181) await toggle.click();
-      const link = nav.getByRole('link', { name, exact: true });
+      const link = page.locator(`#navigation a[href="#${target}"]`);
+      assert.equal(await link.innerText(), name);
       assert.equal(await link.getAttribute('href'), `#${target}`);
       await link.click();
       assert.equal(new URL(page.url()).hash, `#${target}`);
@@ -78,6 +79,7 @@ try {
       const position = await page.locator(`#${target}`).boundingBox();
       const header = await page.locator('header').boundingBox();
       assert.ok(position.y >= header.y + header.height - 3, `${name} hidden by header: ${JSON.stringify({position, header})}`);
+      if (target === 'service-details') await page.screenshot({ path: `${proof}/after-service-details-${width}.jpg`, fullPage: false, quality: 88 });
     }
     check(`All nine navigation destinations at ${width}px`, 'Every item reaches a unique existing destination below the sticky header; mobile menu closes.');
 
