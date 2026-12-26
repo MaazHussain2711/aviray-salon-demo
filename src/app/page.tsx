@@ -13,13 +13,15 @@ import { Announcement, ServiceRibbon, FloatingCall } from '@/components/decorati
 import { MotionEnhancements } from '@/components/motion-enhancements';
 import { BusinessSchema } from '@/components/business-schema';
 import { MensGrooming } from '@/components/mens-grooming';
+import { ServiceDetails } from '@/components/service-details';
 
 export default function HomePage() {
   return <AppointmentProvider>
     <MotionEnhancements /><BusinessSchema />
     <a className="skip" href="#main">Skip to content</a>
     <Announcement /><Header />
-    <main id="main"><Hero /><ServiceRibbon /><About /><Services /><MensGrooming /><Ritual /><Gallery /><Invitation /><Visit /><FAQ /></main>
+    <main id="main"><Hero /><ServiceRibbon /><About /><Services /><ServiceDetails /><MensGrooming /><Ritual /><Gallery /><Invitation /><Visit /><FAQ /></main>
     <Footer /><FloatingCall />
   </AppointmentProvider>;
 }
+

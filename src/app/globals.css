@@ -139,3 +139,91 @@ input,select,textarea{font-size:17px;min-height:48px}
 .footer-bottom{padding-right:100px}
 .grooming-menu h3{overflow-wrap:anywhere}
 @media(max-width:760px){.footer-bottom{padding-right:0}.policy-page>p{font-size:16px}.roundel{left:18px}.hero-description{overflow-wrap:break-word}}
+
+/* Client review, 26 December: Royal Plum branding and descriptive navigation. */
+:root{--plum:#6b014d;--ivory:#faf6ef;--ink:#292326;--muted:#64575f;--focus:#f5d48f}
+html{scroll-padding-top:155px}
+body{color:var(--ink)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--plum);outline-offset:4px}
+.header :focus-visible,.hero :focus-visible,.ritual :focus-visible,.invitation :focus-visible{outline-color:var(--focus)}
+.header{height:auto;display:block;padding:0 5%;background:var(--ink);color:var(--ivory)}
+.header-main{display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:88px;padding:10px 0}
+.header .brand{width:180px;flex-shrink:0}
+.header-actions{display:flex;align-items:center;gap:20px}
+.header .header-booking{border-color:#c5b3be;color:var(--ivory);gap:20px}
+.header-booking span{font-size:15px}
+.header-booking .booking-short{display:none}
+.header nav{position:static;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:12px;padding:0;border-top:1px solid #ffffff30;background:transparent;font-size:15px}
+.header nav>a{display:block;padding:12px 0;white-space:nowrap;border-bottom:3px solid transparent;line-height:1.4}
+.header nav>a:after{display:none}
+.header nav>a:hover,.header nav>a[aria-current="location"]{color:#fff;border-bottom-color:#e5b6d6}
+.header .menu-toggle{display:none}
+.mobile-social{display:none}
+.social-links{display:flex;gap:8px;align-items:center}
+.social-icon{display:inline-grid;place-items:center;width:44px;height:44px;padding:10px;background:transparent;border:1px solid currentColor;border-radius:50%;color:inherit;flex-shrink:0}
+.social-icon svg{width:22px;height:22px}
+a.social-icon:hover{background:var(--ivory);color:var(--plum)}
+.social-icon:focus-visible{outline-offset:4px}
+.social-unavailable{opacity:.5;cursor:not-allowed;border-style:dashed}
+.hero{background:var(--plum)}
+.hero-copy{min-width:0}
+.hero-services{font-family:var(--sans);font-size:clamp(24px,2.25vw,34px);font-weight:700;line-height:1.4;letter-spacing:-.5px;color:var(--ivory);max-width:24ch;text-wrap:balance}
+.hero-description{color:var(--ivory)}
+.hero-bottom{color:#f0dbe9}
+.hero .text-link{color:var(--ivory)}
+.hero h1{font-size:clamp(72px,7.5vw,116px)}
+.hero h1 em{color:#f0dbe9}
+.button:hover{background:#51013b}
+.button.light:hover{color:var(--ink)}
+.button.small:hover{background:var(--plum)}
+.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.detail-card{min-width:0;padding:38px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);scroll-margin-top:12px;display:flex;flex-direction:column;align-items:flex-start}
+.detail-card:target{box-shadow:inset 4px 0 var(--plum)}
+.detail-card:focus{outline-offset:-3px}
+.detail-category{font-size:14px;font-weight:700;letter-spacing:1.5px;color:var(--plum);margin-bottom:18px}
+.detail-card h3{font-size:clamp(30px,3vw,44px);margin-bottom:20px;line-height:1.1}
+.detail-card>p:not(.detail-category){font-size:17px;line-height:1.8;max-width:48ch}
+.detail-card ul{padding-left:20px;margin:22px 0;color:var(--ink);font-size:16px;line-height:1.85}
+.detail-card li+li{margin-top:5px}
+.detail-card .text-link{margin-top:auto;padding-top:24px;gap:16px;text-align:left;color:var(--plum);font-weight:600;line-height:1.6}
+.footer-connect{display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap;padding:30px 0;border-top:1px solid var(--line)}
+.footer-connect .social-links{margin-top:16px;color:var(--plum)}
+.footer-connect p,.footer-connect a{font-size:15px;line-height:1.8}
+.footer-connect .social-note{font-size:12px;margin-top:10px}
+.footer-connect>div>p>a{text-decoration:underline;text-underline-offset:3px}
+.footer-connect .text-link{margin-top:12px}
+.footer .footer-bottom{padding-right:0}
+.footer-top p{color:var(--ink)}
+@media(max-width:1180px){
+  html{scroll-padding-top:110px}
+  .header{padding:0 5%}
+  .header-main{min-height:82px}
+  .header .menu-toggle{display:flex;flex-direction:column;justify-content:center;gap:7px;width:44px;height:44px;padding:11px;border:1px solid #c5b3be;background:transparent}
+  .header .menu-toggle span{display:block;width:20px;height:2px;background:var(--ivory)}
+  .header nav{display:none;position:absolute;top:100%;left:0;right:0;padding:12px 5% 24px;background:var(--ink);max-height:calc(100dvh - 100px);overflow-y:auto;border-top:1px solid #ffffff30}
+  .header nav.open{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+  .header nav>a{white-space:normal;padding:14px 0;font-size:16px;min-height:48px}
+  .detail-card{scroll-margin-top:12px}
+  .mobile-social{display:block;grid-column:1/-1;padding-top:18px;color:var(--ivory)}
+}
+@media(max-width:760px){
+  .header-main{min-height:78px;gap:12px}
+  .header .brand{width:130px}
+  .header-actions{gap:10px}
+  .header-actions>.social-links{display:none}
+  .header .header-booking{padding:9px 10px;min-height:44px;gap:8px;margin:0}
+  .header-booking .booking-full{display:none}
+  .header-booking .booking-short{display:inline;font-size:13px}
+  .header-booking span[aria-hidden]{font-size:16px}
+  .hero-services{font-size:clamp(24px,6.4vw,34px);font-weight:700;letter-spacing:-.4px;max-width:23ch;line-height:1.45}
+  .hero h1{font-size:clamp(68px,16vw,108px)}
+  .detail-grid{grid-template-columns:1fr}
+  .detail-card{padding:28px 22px}
+  .detail-card h3{font-size:36px}
+  .detail-card>p:not(.detail-category),.detail-card ul{font-size:16px}
+  .detail-card .text-link{font-size:15px}
+  .footer-connect{gap:28px;padding:25px 0}
+  .footer-top p{font-size:28px}
+}
+@media(prefers-reduced-motion:no-preference){.hero-services{animation:aviray-enter .75s both}}
+
