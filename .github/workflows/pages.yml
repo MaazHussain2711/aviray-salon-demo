@@ -1,20 +1,23 @@
 name: Build and deploy AVIRAY
 on:
   push:
-    branches: [main, launch-review]
+    branches: [main, launch-review, temporary/review-dec26-route]
   workflow_dispatch:
 permissions:
   contents: read
   pages: write
+  actions: read
   id-token: write
 concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -28,6 +31,102 @@ jobs:
         run: npm run lint
       - name: Build static export
         run: npm run build
+      # Temporary, unlisted review only. Revert this workflow change to remove it.
+      - name: Guard the unchanged production source
+        run: git diff --exit-code 106cfd5aee5eb0fa3d41304734fcdbe0de055ff7 HEAD -- . ':(exclude).github/workflows/pages.yml'
+      - name: Retrieve the exact existing production files
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46298126627
+          name: launch-review-build
+          path: preserved-production
+      - name: Check out the approved review revision separately
+        uses: actions/checkout@v4
+        with:
+          ref: f01ea6e0ae238e9552b6b1e6136f6c4b74ed3192
+          path: review-source
+      - name: Apply review-only hosting metadata
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          root = Path('review-source')
+          site = root / 'src/lib/site.ts'
+          content = site.read_text()
+          assert "export const siteURL = 'https://aviraysalon.com';" in content
+          site.write_text(content.replace("export const siteURL = 'https://aviraysalon.com';", "export const siteURL = 'https://aviraysalon.com/review-dec26';"))
+          layout = root / 'src/app/layout.tsx'
+          content = layout.read_text()
+          assert 'robots: { index: true, follow: true }' in content
+          layout.write_text(content.replace('robots: { index: true, follow: true }', 'robots: { index: false, follow: false }'))
+          PY
+      - name: Build the isolated review with its own asset prefix
+        working-directory: review-source
+        env:
+          NEXT_PUBLIC_BASE_PATH: /review-dec26
+        run: |
+          npm ci --no-audit --no-fund
+          npm run typecheck
+          npm run build
+      - name: Add only the review directory and verify production bytes
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib, json, shutil
+          baseline = Path('preserved-production/out')
+          assert (baseline / 'index.html').is_file(), 'Production artifact has an unexpected structure'
+          assert not (baseline / 'review-dec26').exists(), 'Review destination already exists'
+          production = {str(p.relative_to(baseline)): hashlib.sha256(p.read_bytes()).hexdigest() for p in baseline.rglob('*') if p.is_file()}
+          Path('out').rename('fresh-production-build')
+          shutil.copytree(baseline, 'out')
+          Path('out/.nojekyll').touch(exist_ok=True)
+          review = Path('review-source/out')
+          (review / 'sitemap.xml').unlink(missing_ok=True)
+          (review / 'robots.txt').write_text('User-agent: *\nDisallow: /\n')
+          html_files = list(review.rglob('*.html'))
+          assert html_files
+          for p in html_files:
+              content = p.read_text()
+              assert 'noindex' in content, f'Missing noindex: {p}'
+              if 'rel="canonical"' in content:
+                  assert 'https://aviraysalon.com/review-dec26/' in content
+          shutil.copytree(review, 'out/review-dec26')
+          for path, digest in production.items():
+              assert hashlib.sha256((Path('out') / path).read_bytes()).hexdigest() == digest, f'Changed production file: {path}'
+          assert b'review-dec26' not in (Path('out') / 'sitemap.xml').read_bytes()
+          Path('preservation-proof.json').write_text(json.dumps({'baseline_commit':'106cfd5aee5eb0fa3d41304734fcdbe0de055ff7','review_source_commit':'f01ea6e0ae238e9552b6b1e6136f6c4b74ed3192','prefix':'/review-dec26/','production_files_verified':len(production),'production_sha256':production,'noindex_html_files':len(html_files)}, indent=2))
+          print(f'Preserved all {len(production)} existing production files; added review-dec26 only.')
+          PY
+      - name: Install isolated browser verification tools
+        working-directory: review-source
+        run: |
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Verify the prefixed review and production preservation
+        env:
+          AVIRAY_BEFORE_OUT: ${{ github.workspace }}/preserved-production/out
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path('review-source/scripts/client-review-proof.mjs')
+          s = p.read_text()
+          s = s.replace('http://127.0.0.1:4173/', 'http://127.0.0.1:4173/review-dec26/')
+          s = s.replace('http://127.0.0.1:${port}/', "http://127.0.0.1:${port}/${port === 4173 ? 'review-dec26/' : ''}")
+          s = s.replace("'https://aviraysalon.com/'", "'https://aviraysalon.com/review-dec26/'")
+          s = s.replace("pathname, '/privacy/'", "pathname, '/review-dec26/privacy/'")
+          needle = "await page.locator('.hero-services').waitFor({ state: 'visible' });"
+          s = s.replace(needle, needle + "\n    assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/);")
+          p.with_name('client-review-prefixed.mjs').write_text(s)
+          PY
+          node review-source/scripts/client-review-prefixed.mjs
+      - name: Save review and preservation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: temporary-review-route-proof
+          path: |
+            review-proof
+            preservation-proof.json
       - name: Preserve build for launch review
         uses: actions/upload-artifact@v4
         with:
