@@ -8,5 +8,10 @@ export const salon = {
   whatsapp: '919663212469',
   secondaryPhone: '+91 99805 31469',
   secondaryTelephone: 'tel:+919980531469',
-  services: ['Hair', 'Skin', 'Nails', 'Bridal & occasions', "Men's grooming", 'Grooming', 'Help me choose'],
+  services: ['Hair', 'Skin', 'Nails', 'Bridal & occasions', 'PMU', "Men's grooming", 'Grooming', 'Help me choose'],
 } as const;
+
+// Instagram was verified in the owner's Meta Accounts Center on 26 Dec 2026.
+// Facebook stays unavailable until legacy Page control and its public URL are verified.
+export const social = { instagram: 'https://www.instagram.com/aviray_salon/' } as const;
+
