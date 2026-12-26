@@ -41,6 +41,11 @@ export function Header() {
     window.addEventListener('hashchange', syncHash);
     const observer = new IntersectionObserver(entries => {
       const visible = entries.filter(entry => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      const chosenId = window.location.hash.slice(1);
+      const chosen = links.some(([id]) => id === chosenId) ? document.getElementById(chosenId) : null;
+      const chosenBounds = chosen?.getBoundingClientRect();
+      // Adjacent cards can share a row: keep the explicitly selected destination active.
+      if (chosenBounds && chosenBounds.top >= 0 && chosenBounds.top < window.innerHeight * .55 && chosenBounds.bottom > 150) { setActive(chosenId); return; }
       if (visible[0]) setActive(visible[0].target.id);
     }, { rootMargin: '-150px 0px -50% 0px', threshold: 0 });
     links.forEach(([id]) => { const section = document.getElementById(id); if (section) observer.observe(section); });
